@@ -5,7 +5,6 @@ return {
         event = "InsertEnter",
         dependencies = {
             "saghen/blink.lib",
-            "fang2hou/blink-copilot",
         },
         opts = function()
             local copilot_nes = require("copilot-lsp.nes")
@@ -29,16 +28,20 @@ return {
                     preset = "none",
                     ["<Tab>"] = {
                         function(cmp)
+                            if vim.lsp.inline_completion.get() then
+                                return true
+                            end
                             if has_nes_state() then
                                 if copilot_nes.apply_pending_nes() then
                                     copilot_nes.walk_cursor_end_edit()
                                 end
                                 return true
                             end
-                            return cmp.select_and_accept({ force = true })
+                            return cmp.select_and_accept()
                         end,
                         "fallback",
                     },
+                    ["<C-y>"] = { "select_and_accept", "fallback" },
                     ["<M-]>"] = {
                         function(cmp)
                             if has_nes_state() then
@@ -114,15 +117,7 @@ return {
                     ["<CR>"] = { "select_accept_and_enter", "fallback" },
                 },
                 sources = {
-                    default = { "lsp", "path", "buffer", "copilot" },
-                    providers = {
-                        copilot = {
-                            name = "copilot",
-                            module = "blink-copilot",
-                            async = true,
-                            score_offset = 100,
-                        },
-                    },
+                    default = { "lsp", "path", "buffer" },
                 },
                 completion = {
                     documentation = {

@@ -49,6 +49,10 @@ return {
             })
 
             vim.lsp.config("copilot_ls", {
+                cmd = {
+                    vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "bin", "copilot-language-server"),
+                    "--stdio",
+                },
                 capabilities = capabilities,
                 root_markers = { ".git" },
             })
@@ -56,6 +60,7 @@ return {
             vim.schedule(function()
                 vim.lsp.enable("copilot", false)
                 vim.lsp.enable("copilot_ls")
+                vim.lsp.inline_completion.enable()
             end)
         end,
     },
